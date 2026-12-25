@@ -163,16 +163,14 @@ final class WidgetSync {
       _issueEndpointToken != null ||
       _revokeToken != null ||
       _revokeEndpointToken != null ||
-      isIOS ||
-      isMacOS ||
-      isAndroid;
+      MethodChans.supportsHomeWidgets;
 
   bool _isDeleting(String serverId) =>
       _deletionGuards.containsKey(serverId) || _deletions.containsKey(serverId);
 
   /// Direct Monitor endpoints consumed by native widget stores.
   ///
-  /// Both Android and iOS widget stores persist a single primary endpoint per
+  /// The native widget stores persist a single primary endpoint per
   /// server (plus `fallbackAddr` when it is the derived legacy pair of that
   /// same agent), so issuing credentials only for the leading direct endpoint
   /// avoids minting unstored secondary tokens.

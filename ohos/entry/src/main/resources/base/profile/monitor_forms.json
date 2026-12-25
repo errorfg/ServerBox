@@ -1,0 +1,32 @@
+{
+  "forms": [
+    {
+      "name": "MonitorStatus",
+      "displayName": "$string:card_name",
+      "description": "$string:card_description",
+      "src": "./ets/monitor/StatusCard.ets",
+      "uiSyntax": "arkts",
+      "window": { "designWidth": 720, "autoDesignWidth": true },
+      "isDefault": true,
+      "colorMode": "auto",
+      "defaultDimension": "2*2",
+      "supportDimensions": ["2*2", "2*4"],
+      "updateEnabled": true,
+      "updateDuration": 1
+    },
+    {
+      "name": "MonitorPeak",
+      "displayName": "$string:card_peak",
+      "description": "$string:card_peak_desc",
+      "src": "./ets/monitor/StatusCard.ets",
+      "uiSyntax": "arkts",
+      "window": { "designWidth": 720, "autoDesignWidth": true },
+      "isDefault": false,
+      "colorMode": "auto",
+      "defaultDimension": "2*2",
+      "supportDimensions": ["2*2", "2*4"],
+      "updateEnabled": true,
+      "updateDuration": 1
+    }
+  ]
+}

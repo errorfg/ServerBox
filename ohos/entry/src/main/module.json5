@@ -33,6 +33,17 @@
         ]
       }
     ],
+    "extensionAbilities": [
+      {
+        "name": "MonitorForm",
+        "srcEntry": "./ets/monitor/MonitorForm.ets",
+        "type": "form",
+        "exported": true,
+        "metadata": [
+          { "name": "ohos.extension.form", "resource": "$profile:monitor_forms" }
+        ]
+      }
+    ],
     "requestPermissions": [
       {
         "name": "ohos.permission.INTERNET"

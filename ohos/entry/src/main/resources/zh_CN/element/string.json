@@ -1,6 +1,22 @@
 {
   "string": [
     { "name": "module_desc", "value": "服务器监控、SSH 终端与文件管理" },
-    { "name": "reason_read_pasteboard", "value": "用于在终端中粘贴文本、导入服务器配置及与远程桌面共享剪贴板文本。" }
+    { "name": "reason_read_pasteboard", "value": "用于在终端中粘贴文本、导入服务器配置及与远程桌面共享剪贴板文本。" },
+    { "name": "card_name", "value": "服务器状态" },
+    { "name": "card_description", "value": "添加后选择固定主机或全部汇总，点标题可重新选择。" },
+    { "name": "card_memory", "value": "内存" },
+    { "name": "card_disk", "value": "磁盘" },
+    { "name": "card_network", "value": "网络" },
+    { "name": "card_empty", "value": "打开 ServerBox 同步监控主机" },
+    { "name": "card_offline", "value": "离线" },
+    { "name": "card_loading", "value": "刷新中" },
+    { "name": "card_auth", "value": "打开应用更新" },
+    { "name": "card_unsupported", "value": "检查 HTTPS" },
+    { "name": "card_no_history", "value": "暂无趋势" },
+    { "name": "card_peak", "value": "最高占用" },
+    { "name": "card_peak_desc", "value": "自动展示 CPU、内存或磁盘使用率最高的那台主机。" },
+    { "name": "card_all", "value": "全部汇总" },
+    { "name": "card_pick", "value": "选择主机" },
+    { "name": "card_online", "value": "在线" }
   ]
 }

@@ -49,6 +49,13 @@ with zipfile.ZipFile(hap) as archive, tempfile.TemporaryDirectory() as folder:
     check(app['bundleName'] == 'com.errorfg.serverbox', 'Unexpected bundle')
     check(f"{app['versionName']}+{app['versionCode']}" == version, 'Version mismatch')
     check({'phone', 'tablet'} <= set(module['deviceTypes']), 'Missing device type')
+    forms = [ext for ext in module.get('extensionAbilities', []) if ext['type'] == 'form']
+    check(any(ext['name'] == 'MonitorForm' and any(meta.get('resource') == '$profile:monitor_forms'
+              for meta in ext.get('metadata', [])) for ext in forms), 'Missing Monitor form extension')
+    cards = json.loads(archive.read('resources/base/profile/monitor_forms.json'))['forms']
+    check({card['name'] for card in cards} == {'MonitorStatus', 'MonitorPeak'}, 'Missing Monitor card')
+    check(all(card['uiSyntax'] == 'arkts' and set(card['supportDimensions']) == {'2*2', '2*4'}
+              for card in cards), 'Missing Monitor card dimensions')
     permissions = {p['name']: p for p in module['requestPermissions']}
     required = {'INTERNET', 'GET_NETWORK_INFO', 'ACCESS_BIOMETRIC', 'VIBRATE', 'READ_PASTEBOARD'}
     check({'ohos.permission.' + p for p in required} <= permissions.keys(), 'Missing permission')

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:fl_lib/fl_lib.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -31,6 +32,8 @@ enum AppIconStyle {
 }
 
 abstract final class MethodChans {
+  static bool get supportsHomeWidgets => isIOS || isMacOS || isAndroid || Platform.operatingSystem == 'ohos';
+
   static const _channel = MethodChannel('${Miscs.pkgName}/main_chan');
 
   static Future<T?> _invoke<T>(
@@ -128,7 +131,7 @@ abstract final class MethodChans {
   /// store instead — see `WidgetSync` for why. It is a full replacement, so a
   /// server absent from [payload] has its stored token dropped as well.
   static Future<bool> publishWidgetServers(String payload) async {
-    if (!isIOS && !isMacOS && !isAndroid) return false;
+    if (!supportsHomeWidgets) return false;
     return publishWidgetServersOn(_channel, payload);
   }
 
@@ -179,7 +182,7 @@ abstract final class MethodChans {
   /// decision made from the latter would skip every server whose credential no
   /// longer exists.
   static Future<String?> widgetTokenState() async {
-    if (!isIOS && !isMacOS && !isAndroid) return null;
+    if (!supportsHomeWidgets) return null;
     return await _channel.invokeMethod<String>('widgetTokenState');
   }
 

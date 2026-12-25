@@ -1,6 +1,22 @@
 {
   "string": [
     { "name": "module_desc", "value": "Server monitoring, SSH terminal and file manager" },
-    { "name": "reason_read_pasteboard", "value": "Paste text into the terminal, import server settings and share clipboard text with a remote desktop." }
+    { "name": "reason_read_pasteboard", "value": "Paste text into the terminal, import server settings and share clipboard text with a remote desktop." },
+    { "name": "card_name", "value": "Server status" },
+    { "name": "card_description", "value": "Choose a server or view totals across all online Monitor servers." },
+    { "name": "card_memory", "value": "Memory" },
+    { "name": "card_disk", "value": "Disk" },
+    { "name": "card_network", "value": "Network" },
+    { "name": "card_empty", "value": "Open ServerBox to sync Monitor servers" },
+    { "name": "card_offline", "value": "Offline" },
+    { "name": "card_loading", "value": "Updating" },
+    { "name": "card_auth", "value": "Open app" },
+    { "name": "card_unsupported", "value": "Check HTTPS" },
+    { "name": "card_no_history", "value": "No history" },
+    { "name": "card_peak", "value": "Highest usage" },
+    { "name": "card_peak_desc", "value": "Shows the server with the highest CPU, memory or disk usage." },
+    { "name": "card_all", "value": "All servers" },
+    { "name": "card_pick", "value": "Select server" },
+    { "name": "card_online", "value": "online" }
   ]
 }
