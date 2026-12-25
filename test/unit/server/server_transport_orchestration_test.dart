@@ -114,6 +114,40 @@ void main() {
       monitorFirst: preferred == ServerTransport.monitorHttp,
     );
 
+    test('collector outage never opens client SSH, manual commands still use SSH', () async {
+      final spi = seedDualServer(
+        name: 'fleet',
+        id: 'fleet',
+        host: 'example.org',
+        port: 22,
+        user: 'observer',
+        monitorUrl: 'http://127.0.0.1:${agent.port}/ssh-monitor/hosts/example',
+        monitorPwd: 'fixture',
+        monitorFirst: true,
+      );
+      var dials = 0;
+      final container = ProviderContainer(
+        overrides: [
+          serverProvider(spi.id).overrideWith(
+            () => ServerNotifier(
+              sshClientFactory: (spi, {required timeout, onKeyboardInteractive, unattended}) async {
+                dials++;
+                return _FakeSshClient();
+              },
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(serversProvider);
+      final notifier = container.read(serverProvider(spi.id).notifier);
+      await notifier.refresh();
+      expect(container.read(serverProvider(spi.id)).conn, ServerConn.failed);
+      expect(dials, 0);
+      expect(await notifier.ensureExec(), isA<SshExec>());
+      expect(dials, 1);
+    });
+
     test('falls back from Monitor HTTP lead to SSH and invokes onSshDial', () async {
       capabilitiesFails = true;
       final spi = seedDual(preferred: ServerTransport.monitorHttp);

@@ -33,3 +33,7 @@ Runner/GeneratedPluginRegistrant.*
 !default.perspectivev3
 
 build
+
+# Per-team iOS signing and export options
+Flutter/Signing.local.xcconfig
+Signing.local/

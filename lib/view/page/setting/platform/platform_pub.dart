@@ -50,7 +50,7 @@ abstract final class PlatformPublicSettings {
   /// group the row is in has to know whether to exist, and a row that appears
   /// a frame later left a hairline with nothing under it.
   static Future<bool> get bioAuthAvailable async {
-    if (!isIOS && !isAndroid && !isWindows) return false;
+    if (!isMobile && !isWindows) return false;
     return await LocalAuth.isAvail;
   }
 

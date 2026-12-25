@@ -55,6 +55,7 @@ final class BmcCard extends ConsumerWidget {
       ServerListDensity.rows => _buildRow(context, ref, summary),
       ServerListDensity.grid => _buildGridTile(context, ref, summary),
       ServerListDensity.cards ||
+      ServerListDensity.metrics ||
       ServerListDensity.auto => _buildCard(context, ref, summary),
     };
     final accent = summary.failure != null

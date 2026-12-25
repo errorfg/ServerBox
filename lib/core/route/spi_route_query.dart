@@ -207,16 +207,32 @@ abstract final class SpiRouteQuery {
     Map<String, Node>? nodesById,
   }) => hasEnabledKind(spi, NodeKind.local, nodesById: nodesById);
 
+  // Monitor's SSH collector has a dedicated, read-only URL namespace.
+  // This is part of the endpoint protocol, independent of the user's host
+  // name, route IDs and credentials. Normal Monitor agents retain failover.
+  static final _sshCollector = RegExp(r'^/ssh-monitor/hosts/[A-Za-z0-9_-]{1,64}/?$');
+
+  static bool _collector(Node node) =>
+      node is MonitorNode && _sshCollector.hasMatch(node.url.path);
+
   /// Enabled [ServerTransport]s of [spi] in route priority order, optionally
   /// prioritizing [prefer] and filtering by [allowed].
+  /// A collector serves only [forStatus] requests on a dual-route server.
+  /// A failed poll must never trigger client-side SSH.
   static List<ServerTransport> orderedTransportsOf(
     Spi spi, {
     ServerTransport? prefer,
     Set<ServerTransport>? allowed,
     Map<String, Node>? nodesById,
+    bool forStatus = false,
   }) {
     final ordered = <ServerTransport>[];
-    for (final node in enabledDestinationsOf(spi, nodesById: nodesById)) {
+    final nodes = enabledDestinationsOf(spi, nodesById: nodesById);
+    final telemetryOnly = forStatus && nodes.any(_collector);
+    final hasSsh = nodes.any((node) => node is SshNode);
+    for (final node in nodes) {
+      if (telemetryOnly && node is! MonitorNode) continue;
+      if (!forStatus && hasSsh && _collector(node)) continue;
       final t = switch (node.kind) {
         NodeKind.ssh => ServerTransport.ssh,
         NodeKind.monitor => ServerTransport.monitorHttp,

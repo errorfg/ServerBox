@@ -75,6 +75,26 @@ untranslated.json
 # that checkout.
 more_build_data.json
 
+# Developer signing material and locally packaged builds
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+*.p7b
+*.jks
+*.keystore
+*.csr
+*.ipa
+*.hap
+*.app/
+*.dSYM/
+*.xcarchive/
+*.xcuserstate
+**/Signing.local/
+**/Signing.local.xcconfig
+**/ExportOptions*.local.plist
+
 trans.txt
 android/app/.cxx
 .env.release

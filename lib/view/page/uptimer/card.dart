@@ -54,7 +54,7 @@ final class UptimerCard extends ConsumerWidget {
   ) => switch (density) {
     ServerListDensity.rows => (count: 24, height: 9, gap: 2, radius: 1.5),
     ServerListDensity.grid => (count: 14, height: 6, gap: 1.5, radius: 1.5),
-    ServerListDensity.cards || ServerListDensity.auto => (
+    ServerListDensity.cards || ServerListDensity.metrics || ServerListDensity.auto => (
       count: 28,
       height: 16,
       gap: 2,
@@ -79,7 +79,7 @@ final class UptimerCard extends ConsumerWidget {
     final body = switch (density) {
       ServerListDensity.rows => _buildRow(context, ref, busy: busy),
       ServerListDensity.grid => _buildGridTile(context, ref, busy: busy),
-      ServerListDensity.cards || ServerListDensity.auto => _buildCard(
+      ServerListDensity.cards || ServerListDensity.metrics || ServerListDensity.auto => _buildCard(
         context,
         ref,
         busy: busy,

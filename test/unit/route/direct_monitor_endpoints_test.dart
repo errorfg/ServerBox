@@ -26,6 +26,25 @@ void main() {
         allowInsecure: allowInsecure,
       );
 
+  test('one server uses its collector for polling and widget, SSH for actions', () {
+    const ssh = SshNode(id: 'ssh', host: 'example.org', credentialId: 'key', via: 'jump');
+    final agent = node('m', 'https://example.org/ssh-monitor/hosts/test-1');
+    final nodes = <String, Node>{'ssh': ssh, 'm': agent};
+    const spi = Spi(id: sid, name: sid, routes: [ServerRoute(nodeId: 'm'), ServerRoute(nodeId: 'ssh')]);
+    for (final order in [spi, spi.copyWith(routes: spi.routes.reversed.toList())]) {
+      expect(SpiRouteQuery.orderedTransportsOf(order, nodesById: nodes, forStatus: true,
+          prefer: ServerTransport.ssh), [ServerTransport.monitorHttp]);
+      expect(SpiRouteQuery.orderedTransportsOf(order, nodesById: nodes, prefer: ServerTransport.monitorHttp),
+          [ServerTransport.ssh]);
+      expect(SpiRouteQuery.primarySshNodeOf(order, nodesById: nodes)?.via, 'jump');
+      expect(SpiRouteQuery.directMonitorEndpointsOf(order, nodesById: nodes,
+          credentialsById: creds).single.url, agent.url.toString());
+    }
+    nodes['m'] = node('m', 'https://example.org/hosts/test-1');
+    expect(SpiRouteQuery.orderedTransportsOf(spi, nodesById: nodes, forStatus: true),
+        [ServerTransport.monitorHttp, ServerTransport.ssh]);
+  });
+
   List<DirectMonitorEndpoint> endpointsOf(List<MonitorNode> nodes) =>
       SpiRouteQuery.directMonitorEndpointsOf(
         Spi(

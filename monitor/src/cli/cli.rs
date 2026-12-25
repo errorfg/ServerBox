@@ -8,7 +8,16 @@ use std::sync::Arc;
 use tracing::info;
 
 pub fn build_cli() -> Command {
-    Command::new("server_box_monitor")
+    let cli = Command::new("server_box_monitor");
+    #[cfg(unix)]
+    let cli = cli.subcommand(
+        Command::new("ssh")
+            .about("Serve read-only Monitor endpoints for a fleet over SSH")
+            .arg(Arg::new("config").long("config").required(true).value_name("FILE"))
+            .arg(Arg::new("check").long("check").action(clap::ArgAction::SetTrue)
+                .help("Sample every target twice without starting a listener")),
+    );
+    cli
         .about("ServerBox Monitor - a server monitoring application")
         // The crate's, not a second copy of it. `monitor-release.yml` reads
         // Cargo.toml to decide what to tag and publish, so a literal here is a
@@ -112,6 +121,11 @@ fn backup_target(cmd: Command) -> Command {
 
 pub async fn handle_matches(matches: clap::ArgMatches) -> anyhow::Result<()> {
     match matches.subcommand() {
+        #[cfg(unix)]
+        Some(("ssh", args)) => {
+            let path = args.get_one::<String>("config").expect("required by clap");
+            crate::api::server::fleet::serve(std::path::Path::new(path), args.get_flag("check")).await?;
+        }
         Some(("serve", sub_matches)) => {
             handle_serve(sub_matches).await?;
         }

@@ -9,7 +9,7 @@ import 'package:server_box/view/widget/status/sizes.dart';
 
 /// How much of each item the Status list shows.
 ///
-/// Three answers to one question: what density fits the items on screen cleanly.
+/// Explicit layouts are remembered per tag. Auto keeps its original choices.
 enum ServerListDensity {
   /// Whatever fits. The default, and what most installs stay on: a list that
   /// grows past what cards can show — or a window that shrinks under it —
@@ -26,7 +26,10 @@ enum ServerListDensity {
 
   /// A tile each, with room for a state, a name and one number. What a wall of
   /// forty is for: which one to look at, and nothing else.
-  grid(Icons.grid_view_outlined);
+  grid(Icons.grid_view_outlined),
+
+  /// Resource gauges and paired transfer histories on one server card.
+  metrics(Icons.donut_large_rounded);
 
   const ServerListDensity(this.icon);
 
@@ -55,6 +58,7 @@ enum ServerListDensity {
     cards => l10n.densityCards,
     rows => l10n.densityRows,
     grid => l10n.densityGrid,
+    metrics => l10n.localeName.startsWith('en') ? 'Metrics' : l10n.ruleMonitorType,
   };
 
   /// Number of columns `AnimatedMasonry` creates for [availableWidth].

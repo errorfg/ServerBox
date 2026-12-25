@@ -4,6 +4,7 @@ extension _SyncDestUi on SyncDestination {
   String get name => switch (this) {
     SyncDestination.off => l10n.syncOff,
     SyncDestination.icloud => 'iCloud',
+    SyncDestination.database => _databaseLabel,
     SyncDestination.webdav => 'WebDAV',
     SyncDestination.lkc => 'LK Cloud',
   };
@@ -11,6 +12,7 @@ extension _SyncDestUi on SyncDestination {
   IconData get icon => switch (this) {
     SyncDestination.off => Icons.sync_disabled,
     SyncDestination.icloud => Icons.cloud,
+    SyncDestination.database => Icons.dns_outlined,
     SyncDestination.webdav => Icons.storage,
     SyncDestination.lkc => Icons.cloud_sync,
   };
@@ -18,6 +20,7 @@ extension _SyncDestUi on SyncDestination {
   /// Which one of its kind: the server, the account.
   String? get note => switch (this) {
     SyncDestination.off || SyncDestination.icloud => null,
+    SyncDestination.database => databaseSync.origin,
     SyncDestination.webdav => _webdavHostLabel(SyncRemotes.webdavUrl),
     SyncDestination.lkc => Lkc.client.user.value?.name ?? libL10n.lkcNotSignedIn,
   };
@@ -51,6 +54,7 @@ extension _SyncWidgets on _BackupPageState {
           SettingsGroup(l10n.syncAuto, [
             SettingsRow(l10n.syncChannel, () => _buildDestPicker(dest)),
             if (dest != SyncDestination.off) ..._buildDestDetailRows(dest),
+            SettingsRow(_syncQrLabel(dest), () => _syncQrRow(dest)),
           ]),
         );
       },
@@ -177,6 +181,27 @@ extension _SyncWidgets on _BackupPageState {
   }
 
   List<SettingsRow> _buildDestDetailRows(SyncDestination dest) {
+    if (dest == SyncDestination.database) {
+      final transfer = databaseSync.lastTransfer;
+      final summary = transfer == null || databaseSync.failure != null
+          ? null
+          : l10n.localeName.startsWith('zh')
+              ? '上次接收 ${transfer.pulled} 条，发送 ${transfer.pushed} 条'
+              : 'Last sync received ${transfer.pulled} and sent ${transfer.pushed} records';
+      return [
+        SettingsRow(l10n.syncNow, () => _buildSyncStatus(dest)),
+        SettingsRow(
+          libL10n.server,
+          () => ListTile(
+            leading: const Icon(Icons.dns_outlined),
+            title: Text(_databaseLabel),
+            subtitle: Text([databaseSync.origin, summary].nonNulls.join('\n')),
+            trailing: const Icon(Icons.keyboard_arrow_right),
+            onTap: databaseSync.running ? null : () => _configureDatabase(context),
+          ),
+        ),
+      ];
+    }
     final loading = dest == SyncDestination.lkc ? lkcLoading : remoteLoading;
     return [
       SettingsRow(l10n.syncNow, () => _buildSyncStatus(dest)),
@@ -466,7 +491,9 @@ extension _SyncWidgets on _BackupPageState {
     return ListTile(
       leading: Icon(icon),
       title: Text(label),
-      trailing: StoreSwitch(prop: c.pref),
+      trailing: StoreSwitch(
+        prop: SyncDestination.current == SyncDestination.database ? DatabaseSync.scope(c) : c.pref,
+      ),
     );
   }
 
@@ -532,15 +559,7 @@ extension _SyncActions on _BackupPageState {
       if (ok != true || !mounted) return;
     }
     if (to != SyncDestination.off && !await _enable(to)) return;
-    // The page may be gone; the choice stands.
-    if (to == SyncDestination.off) {
-      SyncCoordinator.clearFailures();
-    }
-    for (final d in SyncDestination.offered) {
-      final p = d.pref;
-      if (p != null && d != to) await p.set(false);
-    }
-    await to.pref?.set(true);
+    if (to != SyncDestination.database) await SyncCoordinator.activate(to);
   }
 
   /// Synced once with [to], as the first sync there.
@@ -550,6 +569,8 @@ extension _SyncActions on _BackupPageState {
     switch (to) {
       case SyncDestination.off:
         return true;
+      case SyncDestination.database:
+        return _configureDatabase(context);
       case SyncDestination.icloud:
         _syncing.value = true;
         final SyncEnableResult result;
@@ -751,6 +772,7 @@ extension _SyncActions on _BackupPageState {
               await fileLog.resetLocal(rs: icloud);
             case SyncDestination.webdav:
               await fileLog.resetLocal(rs: SyncRemotes.webdav);
+            case SyncDestination.database:
             case SyncDestination.off:
               return;
           }
@@ -761,7 +783,7 @@ extension _SyncActions on _BackupPageState {
             switch (dest) {
               SyncDestination.lkc => lkcLog.lastFailure.value != null,
               SyncDestination.icloud || SyncDestination.webdav => fileLog.lastFailure.value != null,
-              SyncDestination.off => false,
+              SyncDestination.database || SyncDestination.off => false,
             };
         if (!failed) Toast.success(libL10n.success);
       } catch (e, s) {
@@ -860,6 +882,7 @@ extension _SyncActions on _BackupPageState {
             if (err != null) return await reportFailure(err);
             Toast.success(libL10n.success);
             return true;
+          case SyncDestination.database:
           case SyncDestination.off:
             return false;
         }
@@ -932,7 +955,7 @@ extension _SyncActions on _BackupPageState {
   }
 
   Future<void> _onTapDestRestore(SyncDestination dest) => switch (dest) {
-    SyncDestination.off => Future.value(),
+    SyncDestination.off || SyncDestination.database => Future.value(),
     SyncDestination.icloud => _onTapIcloudRestore(),
     SyncDestination.webdav => _onTapWebdavDl(context),
     SyncDestination.lkc => _onTapLkcRestore(context),

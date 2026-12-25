@@ -103,7 +103,7 @@ fn script_dir() -> std::io::Result<std::path::PathBuf> {
 /// [dir], created 0700 if missing; an existing one only when it is a
 /// directory of this account that no one else can enter.
 #[cfg(unix)]
-pub(super) fn private_dir(dir: std::path::PathBuf) -> std::io::Result<std::path::PathBuf> {
+pub(crate) fn private_dir(dir: std::path::PathBuf) -> std::io::Result<std::path::PathBuf> {
     use std::os::unix::fs::{DirBuilderExt, MetadataExt};
     // SAFETY: geteuid has no preconditions and cannot fail.
     let uid = unsafe { libc::geteuid() };

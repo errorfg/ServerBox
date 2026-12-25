@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:server_box/core/cloudflare/errors.dart';
 import 'package:server_box/core/route/route_dial_service.dart';
 import 'package:server_box/core/ssh/proxy_command_trust.dart';
+import 'package:server_box/core/sync/database.dart';
 import 'package:server_box/core/utils/refresh_interval.dart';
 import 'package:server_box/data/model/app/error.dart';
 import 'package:server_box/data/model/server/server.dart';
@@ -84,6 +85,8 @@ final class ServerConnections {
     bool approveCommands = true,
     bool Function()? shouldContinue,
   }) async {
+    // Do not poll a partial route graph during initial sync.
+    if (databaseSync.connecting) return;
     if (spi != null) {
       final disconnects = _disconnectsOf(spi.id);
       await checkNetworkChange();
@@ -340,9 +343,20 @@ final class ServerConnections {
 
 final serverConnectionsProvider = Provider<ServerConnections>((ref) {
   final connections = ServerConnections(ref);
-  final unregister = ref
-      .read(serverLifecycleProvider)
-      .onRefresh(connections.refresh);
+  // Wait for the database import to finish installing dependent nodes.
+  // UI actions call refresh directly.
+  final unregister = ref.read(serverLifecycleProvider).onRefresh(({
+    spi,
+    onlyFailed = false,
+    approveCommands = true,
+  }) async {
+    if (databaseSync.connecting) return;
+    await connections.refresh(
+      spi: spi,
+      onlyFailed: onlyFailed,
+      approveCommands: approveCommands,
+    );
+  });
   ref.onDispose(() {
     unregister();
     connections._dispose();

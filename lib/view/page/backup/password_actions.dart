@@ -4,6 +4,7 @@ import 'package:fl_lib/fl_lib.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:server_box/core/extension/context/locale.dart';
 import 'package:server_box/core/sync/coordinator.dart';
+import 'package:server_box/core/sync/database.dart';
 import 'package:server_box/core/sync/failure.dart';
 import 'package:server_box/core/sync/file_log.dart';
 import 'package:server_box/core/sync/lkc_log.dart';
@@ -152,6 +153,7 @@ abstract final class BackupPasswordActions {
       // the syncs then go on with it.
       unawaited(
         SyncKeyring.recheck().whenComplete(() {
+          unawaited(databaseSync.sync());
           unawaited(lkcLog.sync());
           unawaited(fileLog.sync());
           // Not to upload (the backup is sealed to the key): to clear what the

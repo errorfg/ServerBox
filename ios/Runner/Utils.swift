@@ -7,10 +7,13 @@
 
 import Foundation
 
-/// Shared between the app and its iOS extensions. The watch targets cannot see
-/// this file (they build for a different platform and carry their own copy in
-/// `WatchShared.swift`), so the literal is duplicated there on purpose.
-let appGroupId = "group.com.lollipopkit.toolbox"
+/// The main bundle and its status extension share a container.
+let appGroupId: String = {
+    let bundle = Bundle.main.bundleIdentifier ?? "com.lollipopkit.toolbox"
+    let suffix = ".StatusWidget"
+    let root = bundle.hasSuffix(suffix) ? String(bundle.dropLast(suffix.count)) : bundle
+    return "group." + root
+}()
 
 let helpUrl = URL(string: "https://serverbox.lollipopkit.com/docs/advanced/widgets/")!
 

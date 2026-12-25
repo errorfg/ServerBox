@@ -16,6 +16,7 @@ import 'package:server_box/data/store/picked_files.dart';
 import 'package:server_box/data/store/server_dependents.dart';
 import 'package:server_box/data/store/store_invalidation.dart';
 import 'package:server_box/data/store/stores.dart';
+import 'package:server_box/data/store/sync_plugins.dart';
 import 'package:server_box/data/store/sync_skills.dart';
 import 'package:server_box/data/store/sync_themes.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -41,8 +42,13 @@ abstract final class ServerSyncRecords {
           stamp: SyncThemes.stamp,
           install: SyncThemes.install,
         ),
+        SyncPlugins.collection: const SyncKind(
+          read: SyncPlugins.read,
+          stamp: SyncPlugins.stamp,
+          install: SyncPlugins.install,
+        ),
         PickedFiles.c: const SyncKind(read: PickedFiles.read, stamp: PickedFiles.stamp, install: PickedFiles.install),
-        SyncSkills.c: const SyncKind(read: SyncSkills.read, stamp: SyncSkills.stamp, install: SyncSkills.install),
+        SyncSkills.c: const SyncKind(read: SyncSkills.read, stamp: SyncSkills.stamp, install: SyncSkills.installSynced),
       });
     SyncRecords.afterRead = (carries) async {
       // Read past: what could not be written then is tried again.

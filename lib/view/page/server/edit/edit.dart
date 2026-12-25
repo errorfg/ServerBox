@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:fl_lib/fl_lib.dart';
-import 'package:fl_lib_scan/fl_lib_scan.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:icons_plus/icons_plus.dart';
@@ -27,6 +26,7 @@ import 'package:server_box/core/tailscale/manager.dart';
 import 'package:server_box/core/tailscale/tailcat_addr.dart';
 import 'package:server_box/core/utils/app_auth.dart';
 import 'package:server_box/core/utils/cert_fingerprint.dart';
+import 'package:server_box/core/utils/scan_qr.dart';
 import 'package:server_box/core/utils/sudo_password.dart';
 import 'package:server_box/data/model/app/feature.dart';
 import 'package:server_box/data/model/app/scripts/cmd_types.dart';
@@ -177,12 +177,7 @@ class ServerEditPage extends ConsumerStatefulWidget {
   static Future<String?> scanTailcatQr(BuildContext context) async {
     final raw = tailcatQrScannerOverride != null
         ? await tailcatQrScannerOverride!(context)
-        : (await BarcodeScannerPage.route.go(
-            context,
-            args: const BarcodeScannerPageArgs(
-              formats: [BarcodeFormat.qrCode],
-            ),
-          ))?.text;
+        : await scanServerCode(context, qrOnly: true);
     if (raw == null || raw.trim().isEmpty) return null;
     final parsed = TailcatAddress.extractFromQr(raw);
     if (parsed == null ||

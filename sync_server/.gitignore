@@ -1,0 +1,13 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+wrangler.toml
+wrangler.*.toml
+!wrangler.example.toml
+wrangler.json
+wrangler.jsonc
+wrangler.*.json
+wrangler.*.jsonc
+*.sqlite*
+dist/

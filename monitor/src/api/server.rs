@@ -21,6 +21,9 @@ use std::sync::Arc;
 use std::time::Duration;
 use tracing::info;
 
+#[cfg(unix)]
+pub mod fleet;
+
 #[derive(Serialize)]
 struct ErrorResponse {
     error: String,
@@ -727,7 +730,17 @@ pub(crate) async fn capabilities_view(
     caller: Option<&Caller>,
     secure: bool,
 ) -> serde_json::Value {
-    let platform = monitoring::system_type();
+    capabilities_for(app_state, caller, secure, monitoring::system_type(), false, false).await
+}
+
+async fn capabilities_for(
+    app_state: &AppState,
+    caller: Option<&Caller>,
+    secure: bool,
+    platform: SystemType,
+    scripted: bool,
+    metrics_only: bool,
+) -> serde_json::Value {
     // Indexed by timestamp, so this is a seek rather than a scan. Failure is
     // not fatal to the answer: a client that cannot learn the oldest sample
     // falls back to offering the fixed windows, which is what it did before
@@ -738,7 +751,11 @@ pub(crate) async fn capabilities_view(
             .await
             .unwrap_or(None);
     let view = CapabilitiesView {
-        capabilities: monitoring::effective_capabilities(platform),
+        capabilities: if scripted {
+            sbm_parser::capabilities::capabilities(platform)
+        } else {
+            monitoring::effective_capabilities(platform)
+        },
         platform,
         version: env!("CARGO_PKG_VERSION"),
         // The default is what the agent itself falls back to when the section
@@ -751,7 +768,7 @@ pub(crate) async fn capabilities_view(
             .unwrap_or_default()
             .metrics_days,
         oldest_sample,
-        features: crate::api::machine::features(app_state.config.lkc),
+        features: if metrics_only { Vec::new() } else { crate::api::machine::features(app_state.config.lkc) },
         stacks: match caller {
             Some(_) => crate::stacks::store::all(&app_state.db)
                 .await

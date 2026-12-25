@@ -1,6 +1,7 @@
 import 'package:fl_lib/fl_lib.dart';
 import 'package:flutter/foundation.dart';
 import 'package:server_box/core/lkc.dart';
+import 'package:server_box/core/sync/database.dart';
 import 'package:server_box/core/sync/lkc_prefs.dart';
 import 'package:server_box/data/store/schema.dart';
 
@@ -23,5 +24,5 @@ final class _Readable extends ChangeNotifier implements ValueListenable<bool> {
   final ValueListenable<bool> on;
 
   @override
-  bool get value => on.value && !SchemaVersion.readsAhead;
+  bool get value => on.value && !SchemaVersion.readsAhead && !databaseSync.connecting;
 }

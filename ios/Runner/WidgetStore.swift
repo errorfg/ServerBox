@@ -173,7 +173,11 @@ enum WidgetStore {
     /// rather than one that reads the wrong thing.
     private static var accessGroup: String? {
         guard let prefix = appIdentifierPrefix else { return nil }
+#if os(macOS)
         return "\(prefix)com.lollipopkit.toolbox.widgets"
+#else
+        return prefix + String(appGroupId.dropFirst("group.".count)) + ".widgets"
+#endif
     }
 
     // MARK: - Servers

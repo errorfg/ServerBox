@@ -2,6 +2,8 @@ pub mod custom_cmds;
 mod adapt;
 pub(crate) mod detail;
 mod metrics;
+#[cfg(unix)]
+pub mod ssh;
 mod script;
 #[path = "monitoring.rs"]
 mod service;

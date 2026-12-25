@@ -5,14 +5,14 @@ import 'package:server_box/core/chan.dart';
 import 'package:server_box/data/store/stores.dart';
 
 /// Hands fl_tty what it reads of ServerBox. Before `Rootfs.prepare`.
-void configFlTty() {
+Future<void> configFlTty() async {
   FlTty.settings = const _Settings();
   // Fixed: systems already installed keep their `/etc/serverbox`.
   FlTty.brand = 'serverbox';
   FlTty.appName = 'ServerBox';
   FlTty.onSystemsChanged = () => unawaited(MethodChans.linuxSystemsChanged());
   // Shared with `ios/LinuxFiles`, which lists the systems in the Files app.
-  FlTty.iosAppGroup = 'group.com.lollipopkit.toolbox';
+  FlTty.iosAppGroup = await MethodChans.iosAppGroup();
 }
 
 /// fl_tty's settings, in the keys ServerBox has always kept them under.

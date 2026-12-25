@@ -1,0 +1,56 @@
+# Only merged into the disposable HarmonyOS build tree.
+dependencies:
+  path_provider_ohos:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      path: packages/path_provider/path_provider_ohos
+      ref: a0e6cebef8ca58767fcd6d2afdedc3fa1b5a88c1
+  shared_preferences_ohos:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      path: packages/shared_preferences/shared_preferences_ohos
+      ref: a0e6cebef8ca58767fcd6d2afdedc3fa1b5a88c1
+  url_launcher_ohos:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      path: packages/url_launcher/url_launcher_ohos
+      ref: a0e6cebef8ca58767fcd6d2afdedc3fa1b5a88c1
+  file_picker_ohos:
+    git:
+      url: https://gitcode.com/CPF-Flutter/fluttertpc_file_picker.git
+      path: packages/file_picker_ohos
+      ref: 094f80934d9391a191fea4a4c238415302d204d0
+  local_auth_ohos:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      path: packages/local_auth/local_auth_ohos
+      ref: a0e6cebef8ca58767fcd6d2afdedc3fa1b5a88c1
+dependency_overrides:
+  connectivity_plus:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_plus_plugins.git
+      path: packages/connectivity_plus/connectivity_plus
+      ref: 247dec1a66da0c0b8b368f79efe63783421bdd27
+  device_info_plus:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_plus_plugins.git
+      path: packages/device_info_plus/device_info_plus
+      ref: 247dec1a66da0c0b8b368f79efe63783421bdd27
+  package_info_plus:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_plus_plugins.git
+      path: packages/package_info_plus/package_info_plus
+      ref: 247dec1a66da0c0b8b368f79efe63783421bdd27
+  share_plus:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_plus_plugins.git
+      path: packages/share_plus/share_plus
+      ref: 247dec1a66da0c0b8b368f79efe63783421bdd27
+  wakelock_plus:
+    git:
+      url: https://gitcode.com/CPF-Flutter/fluttertpc_wakelock_plus.git
+      path: wakelock_plus
+      ref: a5ae85fe13d7b92ad9d48bdabd69e4117f665be6
+  path_provider: ^2.1.5
+  file_picker_platform_interface: ^4.2.0
+  intl: ^0.20.3

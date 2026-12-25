@@ -1,4 +1,5 @@
 import 'package:fl_lib/fl_lib.dart';
+import 'package:server_box/core/sync/database.dart';
 import 'package:server_box/data/store/stores.dart';
 import 'package:webdav_client_plus/webdav_client_plus.dart';
 
@@ -13,6 +14,9 @@ abstract final class SyncRemotes {
   /// The active file-backed sync remote (iCloud or WebDAV), or null when
   /// neither is enabled.
   static RemoteStorage<Object?>? get fileRemote {
+    // A new workspace can bring new WebDAV credentials before the user has
+    // finished switching channels. Don't start an automatic file sync then.
+    if (databaseSync.connecting) return null;
     if (PrefProps.icloudSync.get() && isICloudSupported) return icloud;
     if (PrefProps.webdavSync.get() && hasWebdav) return webdav;
     return null;

@@ -700,7 +700,7 @@ void main() {
   });
 
   testWidgets('how much of each machine is drawn is one word in the bar, and '
-      'four under a pointer', (tester) async {
+      'all options under a pointer', (tester) async {
     // Four labelled positions were the widest thing in a bar they are the
     // least used part of. It rests as the one it is set to, drawn as the same
     // control, and opens where it stands.
@@ -1521,7 +1521,7 @@ void main() {
     expect(other(), rectMoreOrLessEquals(atRest, epsilon: 0.5));
   });
 
-  for (final density in [ServerListDensity.rows, ServerListDensity.grid]) {
+  for (final density in [ServerListDensity.rows, ServerListDensity.grid, ServerListDensity.metrics]) {
     testWidgets('a ${density.name} entry opens and closes smoothly without shifting', (
       tester,
     ) async {

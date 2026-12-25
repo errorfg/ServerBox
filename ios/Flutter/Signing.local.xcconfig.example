@@ -1,0 +1,21 @@
+// Copy to Signing.local.xcconfig. Replace values with your own team's settings.
+// Use explicit IDs for the root and all four suffixes in the Xcode project.
+// Register group.<SB_BASE_ID> and assign it to each target before issuing profiles.
+SB_BASE_ID = com.example.personal.serverbox
+DEVELOPMENT_TEAM = YOURTEAMID
+SB_RUNNER_ENTITLEMENTS = Runner/RunnerWebDAV.entitlements
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Development
+CODE_SIGN_IDENTITY[sdk=watchos*] = Apple Development
+CODE_SIGN_IDENTITY[sdk=iphoneos*][config=Release] = Apple Distribution
+CODE_SIGN_IDENTITY[sdk=watchos*][config=Release] = Apple Distribution
+SB_PROFILE_MAIN = Main Development
+SB_PROFILE_MAIN[config=Release] = Main Ad Hoc
+SB_PROFILE_STATUS_WIDGET = Status Widget Development
+SB_PROFILE_STATUS_WIDGET[config=Release] = Status Widget Ad Hoc
+SB_PROFILE_LINUX_FILES = Linux Files Development
+SB_PROFILE_LINUX_FILES[config=Release] = Linux Files Ad Hoc
+SB_PROFILE_WATCH = Watch Development
+SB_PROFILE_WATCH[config=Release] = Watch Ad Hoc
+SB_PROFILE_WATCH_WIDGET = Watch Widget Development
+SB_PROFILE_WATCH_WIDGET[config=Release] = Watch Widget Ad Hoc

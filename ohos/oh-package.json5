@@ -1,0 +1,13 @@
+{
+  "modelVersion": "5.1.0",
+  "name": "serverbox",
+  "version": "1.0.0",
+  "description": "ServerBox for HarmonyOS",
+  "main": "",
+  "author": "",
+  "license": "AGPL-3.0",
+  "dependencies": {},
+  "devDependencies": {
+    "@ohos/hypium": "1.0.6"
+  }
+}

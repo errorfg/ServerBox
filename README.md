@@ -179,6 +179,7 @@ Thanks to <a href="https://openai.com">OpenAI</a> for providing six months of Ch
 | iOS | [AppStore](https://apps.apple.com/app/id1586449703) / [GitHub](https://github.com/lollipopkit/ServerBox/releases) (`_NoSign.ipa`, unsigned, you need to sign it yourself) |
 | macOS | [GitHub](https://github.com/lollipopkit/ServerBox/releases) (architecture-specific `.dmg`) / `brew install --cask server-box` |
 | Android | [GitHub](https://github.com/lollipopkit/ServerBox/releases) / [F-Droid](https://f-droid.org/packages/tech.lolli.toolbox) / [OpenAPK](https://www.openapk.net/serverbox/tech.lolli.toolbox/) |
+| HarmonyOS NEXT | [Build and install locally](ohos/README.md) (ARM64 phones and tablets, HAP signing required) |
 | Windows | [GitHub](https://github.com/lollipopkit/ServerBox/releases) (`.exe` installer & portable `.zip`) / `winget install lollipopkit.serverbox` / `scoop bucket add extras && scoop install extras/serverbox` |
 | Linux | [GitHub](https://github.com/lollipopkit/ServerBox/releases) (`.deb`, `.rpm`, `.AppImage`, portable `.tar.gz`) |
 
@@ -188,6 +189,9 @@ Download packages only from sources you trust. CI-built GitHub Release artifacts
 
 **Connecting**
 
+- Choose **Metrics** in the server layout selector for CPU, memory and disk gauges alongside network and disk I/O trends. The choice is saved per tag. Gauges turn amber at 70% and red at 85%. Green down arrows show receives or reads, blue up arrows show sends or writes. A dash indicates missing data.
+- [Monitor over SSH](monitor/SSH.md) lets one Monitor instance collect readings for multiple hosts. Add a Monitor route to an existing server for the usual card, charts and widgets. Its SSH route still handles interactive sessions and file transfers.
+- [Database sync](sync_server/README.md) is an optional, self-hosted channel for incremental, encrypted sync across platforms. It can carry Monitor and SSH routes, credentials, themes, icons, fonts and plugin preferences. Show a sync QR code on a connected device. Scan it or select a screenshot on the next device, unlock with the existing backup password and confirm the destination.
 - Connect directly over SSH, through a jump host, reusable proxy or `ProxyCommand`, over **Mosh** with local echo prediction, through built-in cross-platform userspace **Tailscale** (per-server accounts & Tailcat transport), or via native **Cloudflare Access** SSH (no `cloudflared` required). Arrange multi-hop and failover paths in a visual route topology canvas, and troubleshoot failures by exporting redacted connection traces.
 - Supports [SSH host key and CA certificate verification](https://serverbox.lollipopkit.com/docs/advanced/host-keys/), post-quantum SSH (`mlkem768x25519-sha256`, `ssh-mldsa44-ed25519`), `ssh-agent` authentication and forwarding, multi-key auth and private key management (including ECDSA P-384/P-521), host discovery (SSH config, Tailscale, Cloudflare Tunnel, LAN), Wake-on-LAN and [bulk JSON import](https://serverbox.lollipopkit.com/docs/advanced/bulk-import/).
 - Connect over HTTP through the [Monitor](https://serverbox.lollipopkit.com/docs/advanced/monitor-agent/) (with fallback address and `trusted_proxies` support) when you do not want to expose a host's SSH port. A server can use both SSH and Monitor, with automatic failover if one is unavailable.

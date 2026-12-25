@@ -1129,6 +1129,7 @@ class ServerNotifier extends _$ServerNotifier
     final preferFallback = !interactive && _inPrimaryCooldown(spi);
     final candidates = SpiRouteQuery.orderedTransportsOf(
       spi,
+      forStatus: true,
       prefer: preferFallback ? fallback : null,
     );
     final first = candidates.isEmpty ? primary : candidates.first;

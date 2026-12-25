@@ -75,6 +75,12 @@ abstract final class MethodChans {
     });
   }
 
+  static Future<String?> iosAppGroup() => _invoke<String>(
+    'iosAppGroup',
+    supported: isIOS,
+    label: 'iosAppGroup',
+  );
+
   /// Tells the system file picker the installed Linux systems changed, so the
   /// roots it lists for them follow (`LinuxDocumentsProvider`, and the Files
   /// app's `ios/LinuxFiles`).

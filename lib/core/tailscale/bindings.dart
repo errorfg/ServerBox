@@ -253,7 +253,8 @@ final class TailscaleNativeBindings {
         'libserverbox_tsnet.so',
         if (!_isRelease) 'build/native_assets/linux/libserverbox_tsnet.so',
       ],
-      if (Platform.isAndroid) 'libserverbox_tsnet.so',
+      if (Platform.isAndroid || Platform.operatingSystem == 'ohos')
+        'libserverbox_tsnet.so',
       if (Platform.isWindows) ...[
         exeDir.resolve('serverbox_tsnet.dll').toFilePath(),
         if (!_isRelease) ...[

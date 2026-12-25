@@ -27,6 +27,7 @@ analyzer:
     - packages/**
     - build/**
     - android/**
+    - ohos/**
     - ios/**
     - web/**
     - windows/**

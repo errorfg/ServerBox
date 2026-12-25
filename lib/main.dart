@@ -28,6 +28,7 @@ import 'package:server_box/core/ssh/key_passphrase.dart';
 import 'package:server_box/core/ssh/native_crypto.dart';
 import 'package:server_box/core/ssh/tailcat_license.dart';
 import 'package:server_box/core/sync/category.dart';
+import 'package:server_box/core/sync/database.dart';
 import 'package:server_box/core/sync/file_log.dart';
 import 'package:server_box/core/sync/lkc_log.dart';
 import 'package:server_box/core/sync/remotes.dart';
@@ -310,7 +311,7 @@ Future<void> initApp(
 
   // Phase 3: initialize Agent runtime, motion setting, and Linux rootfs check
   // concurrently before the first frame.
-  configFlTty();
+  await configFlTty();
   TerminalSession.scrollback = Stores.setting.termScrollback.fetch;
   await Future.wait([
     LlmHost.init(),
@@ -572,6 +573,7 @@ void _startBackgroundServices({bool enableCloudSync = true}) {
       );
     }
     BakSyncer.watchEdits(() => bakSync.syncSoon());
+    databaseSync.init();
     fileLog.init();
     SyncSkills.follow();
     SyncThemes.follow();

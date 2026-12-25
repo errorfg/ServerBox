@@ -11,9 +11,13 @@ import CryptoKit
 import Foundation
 import Security
 
-/// Same identifier as the iOS side, duplicated because no source file is
-/// shared across the platform boundary.
-let watchAppGroupId = "group.com.lollipopkit.toolbox"
+/// Both watch targets have the same iOS companion prefix.
+let watchAppGroupId: String = {
+    let bundle = Bundle.main.bundleIdentifier ?? "com.lollipopkit.toolbox"
+    let suffix = bundle.hasSuffix(".WatchEnd.WatchWidget") ? ".WatchEnd.WatchWidget" : ".WatchEnd"
+    let root = bundle.hasSuffix(suffix) ? String(bundle.dropLast(suffix.count)) : bundle
+    return "group." + root
+}()
 
 let helpUrl = URL(string: "https://serverbox.lollipopkit.com/docs/advanced/widgets/")!
 

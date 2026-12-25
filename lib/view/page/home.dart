@@ -605,8 +605,8 @@ class _HomePageState extends ConsumerState<HomePage>
     // which is where a shortcut is *discovered* — but the menu bar is a macOS
     // API, and until now it was also the only thing that bound the keys, so
     // Linux and Windows had no way to switch tabs from the keyboard at all.
-    // And on Android, for a hardware keyboard and the desktop mode.
-    final withKeys = !isDesktop && !isAndroid
+    // And on Android and HarmonyOS, for a hardware keyboard and the desktop mode.
+    final withKeys = !isDesktop && !isAndroid && Platform.operatingSystem != 'ohos'
         ? withShell
         : CallbackShortcuts(
             bindings: desktopShortcuts(

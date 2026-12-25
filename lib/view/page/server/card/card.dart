@@ -13,6 +13,7 @@ import 'package:server_box/view/page/server/card/arrival.dart';
 import 'package:server_box/view/page/server/card/compact.dart';
 import 'package:server_box/view/page/server/card/focus.dart';
 import 'package:server_box/view/page/server/card/fold.dart';
+import 'package:server_box/view/page/server/card/metrics.dart';
 import 'package:server_box/view/page/server/card/notices.dart';
 import 'package:server_box/view/page/server/card/shape_cross.dart';
 import 'package:server_box/view/page/server/card/style.dart';
@@ -79,7 +80,14 @@ class ServerCard extends StatelessWidget {
 
   bool get _hasBody => serverCardHasBody(srv);
 
-  bool get _usesShapeCross => density != ServerListDensity.cards;
+  // Retain the original auth, retry, stale and power controls whenever the
+  // server needs attention instead of drawing old readings as live.
+  bool get _usesShapeCross => switch (density) {
+    ServerListDensity.metrics =>
+      _hasBody && srv.conn == ServerConn.finished && srv.status.err == null &&
+          serverCardStaleSince(srv) == null,
+    _ => density != ServerListDensity.cards,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +98,7 @@ class ServerCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     final restRadius = switch (density) {
+      ServerListDensity.metrics => ServerMetricsCard.radius,
       ServerListDensity.rows => rowPosition.rowRadius,
       ServerListDensity.grid => const BorderRadius.all(Radius.circular(11)),
       _ => CardX.borderRadius,
@@ -194,6 +203,9 @@ class ServerCard extends StatelessWidget {
     BuildContext context,
     ServerCardReadings? readings,
   ) {
+    if (density == ServerListDensity.metrics) {
+      return ServerMetricsCard.heightOf(context);
+    }
     if (density == ServerListDensity.grid) {
       final scaler = MediaQuery.textScalerOf(context);
       if (readings == null || readings.all.isEmpty) {
@@ -211,6 +223,14 @@ class ServerCard extends StatelessWidget {
   }
 
   Widget _restingAlternative(ServerCardReadings? readings) {
+    if (density == ServerListDensity.metrics) {
+      return ServerMetricsCard(
+        srv: srv,
+        heroName: !opensInPlace,
+        selected: selected,
+        highlighted: highlighted,
+      );
+    }
     final focus = readings == null
         ? null
         : readings.all.firstWhereOrNull((m) => m.kind == promoted) ??

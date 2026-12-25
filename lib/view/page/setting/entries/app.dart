@@ -74,7 +74,7 @@ extension AppSettingEntries on AppSettingsHost {
     return [
       SettingsGroup(libL10n.theme, [
         ...appearance.themeRows().map(row),
-        if (isMobile)
+        if (isIOS || isAndroid)
           SettingsRow(
             l10n.appIcon,
             () => const AppIconTile(),

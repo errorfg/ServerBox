@@ -1,6 +1,7 @@
 import 'package:fl_lib/fl_lib.dart';
 import 'package:flutter/foundation.dart';
 import 'package:server_box/core/lkc.dart';
+import 'package:server_box/core/sync/database.dart';
 import 'package:server_box/core/sync/file_log.dart';
 import 'package:server_box/core/sync/lkc_log.dart';
 import 'package:server_box/core/sync/lkc_prefs.dart';
@@ -15,6 +16,7 @@ enum SyncDestination {
   off,
   icloud,
   webdav,
+  database,
   lkc;
 
   /// Destinations offered by this build, [off] first.
@@ -22,6 +24,7 @@ enum SyncDestination {
     off,
     if (isICloudSupported) icloud,
     webdav,
+    database,
     if (Lkc.enabled) lkc,
   ];
 
@@ -29,6 +32,7 @@ enum SyncDestination {
   static SyncDestination get current {
     if (isICloudSupported && PrefProps.icloudSync.get()) return icloud;
     if (PrefProps.webdavSync.get()) return webdav;
+    if (DatabaseSync.enabled.get()) return database;
     if (Lkc.enabled && LkcSyncPrefs.enabled.get()) return lkc;
     return off;
   }
@@ -38,6 +42,7 @@ enum SyncDestination {
     off => null,
     icloud => PrefProps.icloudSync,
     webdav => PrefProps.webdavSync,
+    database => DatabaseSync.enabled,
     lkc => LkcSyncPrefs.enabled,
   };
 
@@ -56,6 +61,7 @@ String? _remoteIdOf(SyncDestination dest) => switch (dest) {
   SyncDestination.off => null,
   SyncDestination.icloud => fileLog.storeIdOf(icloud),
   SyncDestination.webdav => fileLog.storeIdOf(SyncRemotes.webdav),
+  SyncDestination.database => databaseSync.keyId,
   SyncDestination.lkc => Lkc.client.user.value?.id,
 };
 
@@ -133,6 +139,18 @@ final class SyncStatusIdle extends SyncStatus {
 /// Coordinates destination enabling, manual sync, and aggregated status so UI
 /// code never mutates sync internals directly.
 abstract final class SyncCoordinator {
+  /// Complete a switch before leaving the editor, even when incoming
+  /// preferences rebuild the settings page during the first merge.
+  static Future<void> activate(SyncDestination to) async {
+    if (to == SyncDestination.off) clearFailures();
+    for (final d in SyncDestination.offered) {
+      final p = d.pref;
+      if (p != null && d != to && p.get()) await p.set(false);
+    }
+    final pref = to.pref;
+    if (pref != null && !pref.get()) await pref.set(true);
+  }
+
   /// Last failure returned by [enableDestination] before rolling back shared
   /// sync state, exposed for tests verifying error classification.
   @visibleForTesting
@@ -143,6 +161,7 @@ abstract final class SyncCoordinator {
       SyncKeyring.passwordMismatch.value.isNotEmpty ||
       bakSync.lastFailure.value is SyncPasswordMismatch ||
       lkcLog.lastFailure.value is SyncPasswordMismatch ||
+      (DatabaseSync.enabled.get() && databaseSync.failure is SyncPasswordMismatch) ||
       fileLog.lastFailure.value is SyncPasswordMismatch;
 
   /// Clears transient failure markers when disabling automatic sync.
@@ -157,6 +176,7 @@ abstract final class SyncCoordinator {
     if (hasPasswordMismatch) {
       await SyncKeyring.recheck();
     }
+    if (SyncDestination.current == SyncDestination.database) return databaseSync.sync();
     await bakSync.sync(throttleMilli: 0);
     await Future.wait([lkcLog.sync(), fileLog.sync()]);
   }
@@ -182,6 +202,9 @@ abstract final class SyncCoordinator {
     try {
       switch (dest) {
         case SyncDestination.off:
+          return const SyncEnableOk();
+        case SyncDestination.database:
+          await databaseSync.checkSaved();
           return const SyncEnableOk();
         case SyncDestination.icloud:
           await bakSync.sync(rs: icloud, throttleMilli: 0);
@@ -233,6 +256,17 @@ abstract final class SyncCoordinator {
 
   /// Computes the current [SyncStatus] for [dest].
   static SyncStatus statusFor(SyncDestination dest, {bool running = false}) {
+    if (dest == SyncDestination.database) {
+      final last = databaseSync.lastAt;
+      if (running || databaseSync.running) return SyncStatusRunning(lastSyncAt: last);
+      final err = databaseSync.failure;
+      if (err is SyncPasswordMismatch || err is SyncPasswordMissing || err is SyncKeyNotHere) {
+        return SyncStatusPasswordMismatch(lastSyncAt: last);
+      }
+      if (err is SyncLogTooNew || SchemaVersion.readsAhead) return SyncStatusRemoteTooNew(lastSyncAt: last);
+      if (err != null) return SyncStatusFailed(err, lastSyncAt: last);
+      return last == null ? const SyncStatusIdle() : SyncStatusDone(lastSyncAt: last);
+    }
     final at = bakSync.syncCheckpoint?.$3;
     if (running || bakSync.running.value) {
       return SyncStatusRunning(lastSyncAt: at);
@@ -255,7 +289,7 @@ abstract final class SyncCoordinator {
         switch (dest) {
           SyncDestination.lkc => lkcLog.tooNew.value,
           SyncDestination.icloud || SyncDestination.webdav => fileLog.tooNew.value,
-          SyncDestination.off => false,
+          SyncDestination.off || SyncDestination.database => false,
         };
     if (isTooNew) {
       return SyncStatusRemoteTooNew(lastSyncAt: at);
@@ -266,7 +300,7 @@ abstract final class SyncCoordinator {
     final logFailure = switch (dest) {
       SyncDestination.lkc => lkcLog.lastFailure.value,
       SyncDestination.icloud || SyncDestination.webdav => fileLog.lastFailure.value,
-      SyncDestination.off => null,
+      SyncDestination.off || SyncDestination.database => null,
     };
     final failure =
         activeFailure(bakSync.lastFailure.value) ?? activeFailure(logFailure);
@@ -287,6 +321,7 @@ final class SyncStatusListenable extends ChangeNotifier
   SyncStatusListenable({this._extraRunning}) {
     _merged = Listenable.merge([
       if (_extraRunning != null) _extraRunning,
+      databaseSync,
       bakSync.running,
       bakSync.lastFailure,
       lkcLog.lastFailure,

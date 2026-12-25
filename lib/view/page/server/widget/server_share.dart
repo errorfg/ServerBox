@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:fl_lib/fl_lib.dart';
-import 'package:fl_lib_scan/fl_lib_scan.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:server_box/core/extension/context/locale.dart';
@@ -9,6 +8,7 @@ import 'package:server_box/core/route/spi_route_query.dart';
 import 'package:server_box/core/tailscale/manager.dart';
 import 'package:server_box/core/tailscale/tailcat_addr.dart';
 import 'package:server_box/core/utils/app_auth.dart';
+import 'package:server_box/core/utils/scan_qr.dart';
 import 'package:server_box/core/utils/server_share_codec.dart';
 import 'package:server_box/data/model/app/share/server_share.dart';
 import 'package:server_box/data/model/route/credential.dart' as route;
@@ -199,11 +199,7 @@ abstract final class ServerShareUi {
 
   /// Scan a code (ServerBox server share or Tailcat peer QR) and handle it.
   static Future<void> receiveFromQr(BuildContext context, WidgetRef ref) async {
-    final scanned = await BarcodeScannerPage.route.go(
-      context,
-      args: const BarcodeScannerPageArgs(),
-    );
-    final text = scanned?.text;
+    final text = await scanServerCode(context);
     if (text == null || !context.mounted) return;
     await consume(context, ref, text, digitsOnly: true);
   }

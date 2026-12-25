@@ -1,0 +1,6 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "Server monitoring, SSH terminal and file manager" },
+    { "name": "reason_read_pasteboard", "value": "Paste text into the terminal, import server settings and share clipboard text with a remote desktop." }
+  ]
+}

@@ -20,6 +20,7 @@ import 'package:server_box/generated/l10n/l10n.dart';
 import 'package:server_box/generated/l10n/l10n_en.dart';
 import 'package:server_box/src/rust/api/bmc.dart';
 import 'package:server_box/view/page/server/card/card.dart';
+import 'package:server_box/view/page/server/card/metrics.dart';
 import 'package:server_box/view/page/server/card/style.dart';
 import 'package:server_box/view/page/server/tab/tab.dart';
 import 'package:server_box/view/widget/status/density.dart';
@@ -89,6 +90,7 @@ void main() {
       ServerListDensity.cards,
       ServerListDensity.rows,
       ServerListDensity.grid,
+      ServerListDensity.metrics,
     ]) {
       for (final width in const [390.0, 900.0]) {
         tester.view.physicalSize = Size(width, 800);
@@ -129,6 +131,90 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
       }
     }
+  });
+
+  test('metrics is explicit and stays scoped to its tag', () {
+    final original = ServerDensityPref.of('other');
+    ServerDensityPref.put('lab', ServerListDensity.metrics);
+    expect(ServerDensityPref.of('lab'), ServerListDensity.metrics);
+    expect(ServerDensityPref.of('other'), original);
+    for (final count in [1, 14, 100]) {
+      expect(ServerListDensity.autoFor(count, viewport: const Size(375, 700), folded: true),
+          isNot(ServerListDensity.metrics));
+    }
+  });
+
+  testWidgets('metrics keeps independent rates, capacity and load colours on a small screen', (
+    tester,
+  ) async {
+    final srv = sampledServer();
+    final s = srv.status;
+    s.more[StatusCmdType.sys] = 'Debian GNU/Linux 13';
+    s.more[StatusCmdType.uptime] = '37 days, 19:48';
+    s.mem = const Memory(total: 1048576, free: 262144, avail: 262144);
+    s.diskUsage = DiskUsage(used: BigInt.from(900), size: BigInt.from(1000));
+    for (final i in [0, 1]) {
+      s.cpu.update([
+        for (final name in ['cpu', 'cpu0', 'cpu1'])
+          SingleCpuCore(name, i * 6, 0, 0, i * 94, 0, 0, 0),
+      ]);
+      s.netSpeed.update([NetSpeedPart('eth0', BigInt.from(i * 1024), BigInt.from(i * 2048), i + 10)]);
+      s.diskIO.update([DiskIOPiece(dev: 'sda', sectorsRead: 6 * i, sectorsWrite: 8 * i, time: i + 10)]);
+    }
+    s.history.add(StatusHistorySample(
+      timeMs: DateTime.now().millisecondsSinceEpoch,
+      netRx: 1024, netTx: 2048, diskRead: 3072, diskWrite: 4096,
+    ));
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var taps = 0;
+    var holds = 0;
+    for (final brightness in Brightness.values) {
+      await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+          theme: ThemeData(brightness: brightness),
+          localizationsDelegates: const [...appLocalizationsDelegates],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.35)),
+            child: Scaffold(
+              body: ServerCard(
+                srv: srv,
+                promoted: null,
+                onPromote: (_) {},
+                onToggleExpanded: () {},
+                onTap: () => taps++,
+                onLongPress: () => holds++,
+                density: ServerListDensity.metrics,
+                pageWidth: 320,
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byType(ServerMetricsCard), findsOneWidget);
+      expect(find.textContaining('37d 19h 48m'), findsOneWidget);
+      expect(find.text('1 GB'), findsOneWidget);
+      for (final k in [1, 2, 3, 4]) {
+        expect(find.text('$k KB/s'), findsOneWidget);
+      }
+      final colors = {
+        for (final label in ['6%', '75%', '90%']) tester.widget<Text>(find.text(label)).style?.color,
+      };
+      expect(colors, hasLength(3));
+      final plots = tester.widgetList<MiniSparkline>(find.byType(MiniSparkline)).toList();
+      expect(plots.map((p) => p.samples.last), [1024, 2048, 3072, 4096]);
+      expect(plots[0].color, isNot(plots[1].color));
+      expect(plots[0].ceiling, plots[1].ceiling);
+      expect(plots[2].ceiling, plots[3].ceiling);
+      await tester.tap(find.text('75%'));
+      await tester.longPress(find.text('CPU'));
+      expect(tester.takeException(), isNull);
+    }
+    expect(taps, 2);
+    expect(holds, 2);
   });
 
   testWidgets('ServerPage updates live when switching grid focus', (

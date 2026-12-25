@@ -22,7 +22,9 @@ import 'package:xterm_plus/core.dart';
 /// disagree with.
 TerminalTargetPlatform get hostTerminalPlatform {
   if (Platform.isMacOS || Platform.isIOS) return TerminalTargetPlatform.macos;
-  if (Platform.isAndroid) return TerminalTargetPlatform.android;
+  if (Platform.isAndroid || Platform.operatingSystem == 'ohos') {
+    return TerminalTargetPlatform.android;
+  }
   if (Platform.isLinux) return TerminalTargetPlatform.linux;
   if (Platform.isWindows) return TerminalTargetPlatform.windows;
   if (Platform.isFuchsia) return TerminalTargetPlatform.fuchsia;

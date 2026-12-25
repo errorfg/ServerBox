@@ -432,17 +432,14 @@ extension _Bar on _ServerPageState {
 
   /// How much of each machine the list draws.
   ///
-  /// A real control where the bar has room for one — four positions with the
-  /// current one filled, so what the other three are is visible rather than
-  /// something to go looking for. Where it has not, the same four are a sheet
-  /// behind a button, which is what the tag and the sort already do.
+  /// Offer all layouts in the bar on wide screens and in a sheet on phones.
   Widget _buildDensityControl(
     List<StatusCardItem> items, {
     required double room,
   }) {
     final stored = ServerDensityPref.of(_tag.value);
 
-    // Room for four labelled positions, the switcher beside them and the four
+    // Room for the labelled positions, the switcher beside them and the four
     // buttons after them. Below it the labels are what would have to shrink,
     // and a segmented control with no labels is four unexplained icons.
     if (room < 820) return _densityAction(items).button();
@@ -465,7 +462,7 @@ extension _Bar on _ServerPageState {
     );
   }
 
-  /// The density as a button that opens the four as a sheet, which is what
+  /// The density as a button that opens the choices as a sheet, which is what
   /// the tag and the sort already do.
   BarAction _densityAction(List<StatusCardItem> items) {
     final resolved = _resolvedDensity(ServerDensityPref.of(_tag.value), items);

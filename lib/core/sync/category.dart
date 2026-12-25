@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:server_box/data/store/picked_files.dart';
 import 'package:server_box/data/store/setting.dart';
 import 'package:server_box/data/store/stores.dart';
+import 'package:server_box/data/store/sync_plugins.dart';
 import 'package:server_box/data/store/sync_skills.dart';
 import 'package:server_box/data/store/sync_themes.dart';
 
@@ -88,6 +89,7 @@ enum SyncCategory {
     SyncThemes.c: settings,
     PickedFiles.c: files,
     SyncSkills.c: files,
+    SyncPlugins.collection: plugins,
     for (final store in [LlmStores.llm, LlmStores.tool, LlmStores.memory]) 'kv:${store.name}': ai,
     for (final store in [LlmStores.credential, LlmStores.mcpSecret]) 'kv:${store.name}': secrets,
     'kv:sudoPassword': secrets,

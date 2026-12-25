@@ -12,13 +12,18 @@ import 'package:server_box/core/lkc.dart';
 import 'package:server_box/core/sync/backup_restore.dart';
 import 'package:server_box/core/sync/category.dart';
 import 'package:server_box/core/sync/coordinator.dart';
+import 'package:server_box/core/sync/database.dart';
+import 'package:server_box/core/sync/database_qr.dart';
+import 'package:server_box/core/sync/database_remote.dart';
 import 'package:server_box/core/sync/failure.dart';
 import 'package:server_box/core/sync/file_log.dart';
 import 'package:server_box/core/sync/lkc_log.dart';
 import 'package:server_box/core/sync/lkc_prefs.dart';
 import 'package:server_box/core/sync/remotes.dart';
 import 'package:server_box/core/sync/sync.dart';
+import 'package:server_box/core/utils/app_auth.dart';
 import 'package:server_box/core/utils/pending_ops.dart';
+import 'package:server_box/core/utils/scan_qr.dart';
 import 'package:server_box/data/model/file/file_backend.dart';
 import 'package:server_box/data/res/misc.dart';
 import 'package:server_box/data/store/schema.dart';
@@ -32,6 +37,8 @@ import 'package:server_box/view/page/server/widget/server_share.dart';
 import 'package:server_box/view/page/setting/group.dart';
 import 'package:webdav_client_plus/webdav_client_plus.dart' show WebdavException;
 
+part 'backup/database.dart';
+part 'backup/database_qr.dart';
 part 'backup/sync.dart';
 
 /// Which half of the page to show.
@@ -139,6 +146,7 @@ final class _BackupPageState extends ConsumerState<BackupPage>
 
   /// Built once: a new one each build would subscribe again each time.
   late final _destChanges = Listenable.merge([
+    databaseSync,
     SyncDestination.changes,
     _webdavEdited,
   ]);
@@ -330,7 +338,7 @@ final class _BackupPageState extends ConsumerState<BackupPage>
     final RemoteStorage<Object?> rs = switch (dest) {
       SyncDestination.webdav => SyncRemotes.webdav,
       SyncDestination.icloud => icloud,
-      SyncDestination.off || SyncDestination.lkc => throw StateError('$dest'),
+      SyncDestination.off || SyncDestination.database || SyncDestination.lkc => throw StateError('$dest'),
     };
     try {
       await fileLog.keyOf(rs);

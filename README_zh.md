@@ -181,6 +181,7 @@
 | iOS | [AppStore](https://apps.apple.com/app/id1586449703) / [GitHub](https://github.com/lollipopkit/ServerBox/releases)（`_NoSign.ipa`，未签名，需自行签名后安装） |
 | macOS | [GitHub](https://github.com/lollipopkit/ServerBox/releases)（按架构分别提供 `.dmg`） / `brew install --cask server-box` |
 | Android | [GitHub](https://github.com/lollipopkit/ServerBox/releases) / [F-Droid](https://f-droid.org/packages/tech.lolli.toolbox) / [OpenAPK](https://www.openapk.net/serverbox/tech.lolli.toolbox/) |
+| HarmonyOS NEXT | [本机构建与安装](ohos/README.md)（ARM64 手机和平板，HAP 需签名） |
 | Windows | [GitHub](https://github.com/lollipopkit/ServerBox/releases)（`.exe` 安装程序与便携版 `.zip`） / `winget install lollipopkit.serverbox` / `scoop bucket add extras && scoop install extras/serverbox` |
 | Linux | [GitHub](https://github.com/lollipopkit/ServerBox/releases)（`.deb`、`.rpm`、`.AppImage` 与便携版 `.tar.gz`） |
 
@@ -190,6 +191,9 @@
 
 **连接**
 
+- 在服务器首页的布局选择器中选择「指标」，同屏查看 CPU、内存、磁盘用量和网络、磁盘读写趋势。每个标签单独记住选择。用量达到 70% 时圆环变橙，达到 85% 时变红。绿色向下箭头表示接收或读取，蓝色向上箭头表示发送或写入。缺失的读数用横线表示。
+- 可选的 [Monitor 集中采集模式](monitor/SSH.md)通过 SSH 采集多台主机的状态。在原服务器记录里添加 Monitor 路由，即可继续使用原来的卡片、图表和小组件。终端和文件传输仍走 SSH。
+- 可选的[数据库同步](sync_server/README.md)通过自建服务跨平台增量同步加密记录。Monitor 和 SSH 路由、凭据、配色、主题包、图标、字体和插件布局都能随设备迁移。已接入的设备可显示同步二维码。新设备扫码或读取图片，使用原备份密码解锁后确认地址即可。
 - 支持 SSH 直连、经跳板机、可复用代理或 `ProxyCommand` 连接，支持带本地回显预测的 **Mosh**、内置跨平台用户态 **Tailscale**（每台服务器独立账号与 Tailcat 传输）以及原生 **Cloudflare Access** SSH（无需安装 `cloudflared`）；可通过可视化路由拓扑画布编排多跳与故障转移链路，并导出脱敏连接追踪报告排查故障。
 - 内置 [SSH 主机密钥与 CA 证书校验](https://serverbox.lollipopkit.com/docs/zh/advanced/host-keys/)、后量子 SSH（`mlkem768x25519-sha256`、`ssh-mldsa44-ed25519`）、`ssh-agent` 认证与转发、多密钥认证与私钥管理（含 ECDSA P-384/P-521）、主机发现（SSH config、Tailscale、Cloudflare Tunnel、局域网）、Wake-on-LAN 和 [JSON 批量导入](https://serverbox.lollipopkit.com/docs/zh/advanced/bulk-import/)。
 - 可通过 [Monitor](https://serverbox.lollipopkit.com/docs/zh/advanced/monitor-agent/) 使用 HTTP 连接（支持备用地址与 `trusted_proxies`），适用于不希望暴露 SSH 端口的主机；同一台服务器可同时配置 SSH 与 Monitor，并在其中一种方式不可用时自动故障转移。

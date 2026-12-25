@@ -10,6 +10,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:server_box/core/extension/context/locale.dart' as app_locale;
 import 'package:server_box/core/service/report_filter.dart';
 import 'package:server_box/core/sync/coordinator.dart';
+import 'package:server_box/core/sync/database.dart';
+import 'package:server_box/core/sync/database_remote.dart';
 import 'package:server_box/core/sync/failure.dart';
 import 'package:server_box/core/sync/file_log.dart';
 import 'package:server_box/core/sync/remotes.dart';
@@ -59,6 +61,7 @@ void main() {
     final prevHttp = HttpOverrides.current;
     HttpOverrides.global = null;
     addTearDown(() => HttpOverrides.global = prevHttp);
+    SecureProp.resetRateLimits();
     hangProbe = null;
     SharedPreferences.setMockInitialValues({});
     await PrefStore.shared.init();
@@ -175,6 +178,103 @@ void main() {
     );
     await pumpAnim(tester);
   }
+
+  for (final (width, height, keyboard) in <(double, double, double)>[
+    (390, 844, 350),
+    (320, 568, 316),
+    (466, 678, 360),
+    (844, 390, 205),
+  ]) {
+    testWidgets('database keyboard keeps both fields reachable at ${width}x$height', (tester) async {
+      await pumpSyncPage(tester);
+      await tester.tap(find.text(AppLocalizationsEn().syncChannel));
+      await pumpAnim(tester);
+      await tester.tap(find.text('Database sync').last);
+      await waitUntil(tester, () => find.text('Enable and sync').evaluate().isNotEmpty);
+      tester.view.physicalSize = Size(width, height);
+      await pumpAnim(tester);
+      final address = find.byType(TextField).first;
+      final password = find.byType(TextField).last;
+      final bar = find.ancestor(of: find.text('Save'), matching: find.byType(AppBar)).last;
+      await tester.showKeyboard(address);
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      await pumpAnim(tester);
+      await pumpAnim(tester);
+      void checkVisible(Finder field) {
+        final rect = tester.getRect(field);
+        expect(rect.top, greaterThanOrEqualTo(tester.getBottomLeft(bar).dy - .5));
+        expect(rect.bottom, lessThanOrEqualTo(height - keyboard + .5));
+        expect(field.hitTestable(), findsOneWidget);
+        for (final button in ['Save', 'Test connection', 'Enable and sync']) {
+          expect(rect.overlaps(tester.getRect(find.text(button))), isFalse);
+        }
+        expect(tester.takeException(), isNull);
+      }
+      checkVisible(address);
+      await tester.enterText(address, 'https://sync.example.org');
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await pumpAnim(tester);
+      await pumpAnim(tester);
+      checkVisible(password);
+      await tester.enterText(password, 'draft sample');
+      await pumpAnim(tester);
+      checkVisible(password);
+      expect((await DatabaseDraft.load()).password, 'draft sample');
+      tester.view.viewInsets = const FakeViewPadding();
+      await pumpAnim(tester);
+      await tester.ensureVisible(find.text('Enable and sync'));
+      await pumpAnim(tester);
+      expect(find.text('Enable and sync').hitTestable(), findsOneWidget);
+      await tester.pageBack();
+      await pumpAnim(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
+  test('access password accepts arbitrary length and preserves Unicode and spaces', () {
+    for (final value in ['a', 'a' * 12, 'a' * 31, 'a' * 64, ' 茶 coffee ']) {
+      expect(DatabaseAccount('https://service.example.org', value).token, value);
+    }
+    expect(() => DatabaseAccount('https://service.example.org', ''), throwsFormatException);
+  });
+
+  testWidgets('database setup restores a protected draft after a failed test and leaving', (tester) async {
+    await pumpSyncPage(tester);
+    await tester.tap(find.text(AppLocalizationsEn().syncChannel));
+    await pumpAnim(tester);
+    await tester.tap(find.text('Database sync').last);
+    await waitUntil(tester, () => find.text('Enable and sync').evaluate().isNotEmpty);
+    final fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+    expect(fields, hasLength(2));
+    expect(fields.first.controller!.text, isEmpty);
+    expect(fields.last.controller!.text, isEmpty);
+    expect(fields.last.obscureText, isTrue);
+    await tester.enterText(find.byType(TextField).first, 'http://service.example.org');
+    await tester.enterText(find.byType(TextField).last, 'x' * 12);
+    await tester.tap(find.text('Test connection'));
+    await pumpAnim(tester);
+    expect(find.textContaining('Enter the HTTPS origin'), findsOneWidget);
+    expect(SyncDestination.current, SyncDestination.off);
+    await tester.pageBack();
+    await pumpAnim(tester);
+    expect(find.text('Enable and sync'), findsNothing);
+    final draft = await DatabaseDraft.load();
+    expect(draft.password, 'x' * 12);
+    expect(draft.url, 'http://service.example.org');
+    await tester.tap(find.text(AppLocalizationsEn().syncChannel));
+    await pumpAnim(tester);
+    await tester.tap(find.text('Database sync').last);
+    await waitUntil(tester, () => find.text('Enable and sync').evaluate().isNotEmpty);
+    expect(tester.widget<TextField>(find.byType(TextField).last).controller?.text, 'x' * 12);
+    await tester.enterText(find.byType(TextField).first, 'https://another.example.org');
+    expect(tester.widget<TextField>(find.byType(TextField).last).controller?.text, isEmpty);
+    await tester.enterText(find.byType(TextField).last, 'y');
+    await tester.tap(find.text('Save'));
+    await pumpAnim(tester);
+    expect((await DatabaseDraft.load()).password, 'y');
+    expect(SyncDestination.current, SyncDestination.off);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   test('syncFailureText and ReportFilter handle WebdavException and SyncError(remote)', () {
     final resp = Response<String>(

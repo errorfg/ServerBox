@@ -133,6 +133,13 @@ abstract final class SyncThemes {
 
   static const _retryPrefix = 'retry:$c:';
 
+  /// Only this exact version may be acknowledged as durably deferred.
+  static bool queued(String id, String stamp) =>
+      SqliteDb.instance.select(
+        "SELECT 1 FROM sync_state WHERE k=? AND json_valid(v) AND json_extract(v,'\$.h')=?;",
+        ['$_retryPrefix$id', stamp],
+      ).isNotEmpty;
+
   /// How long a theme that could not be installed waits before it is tried
   /// again, doubled with each try up to a day: each try may read the theme
   /// store, and one it does not offer may never come.

@@ -1,0 +1,10 @@
+
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "ServerBox for HarmonyOS",
+  "main": "",
+  "author": "",
+  "license": "AGPL-3.0",
+  "dependencies": {},
+}

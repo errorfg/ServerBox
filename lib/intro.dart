@@ -234,7 +234,7 @@ final class _IntroPage extends StatelessWidget {
             title: l10n.snowIntro,
             mark: const SnowIconMark(),
           ),
-          if (isMobile)
+          if (isIOS || isAndroid)
             _group(l10n.appIcon, [
               SettingsRow(l10n.appIcon, () => const AppIconTile(winterOnly: true)),
             ]),

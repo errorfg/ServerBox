@@ -31,7 +31,8 @@ void main() {
   test('this host answers with itself', () {
     final expected = switch (true) {
       _ when Platform.isMacOS || Platform.isIOS => TerminalTargetPlatform.macos,
-      _ when Platform.isAndroid => TerminalTargetPlatform.android,
+      _ when Platform.isAndroid || Platform.operatingSystem == 'ohos' =>
+        TerminalTargetPlatform.android,
       _ when Platform.isLinux => TerminalTargetPlatform.linux,
       _ when Platform.isWindows => TerminalTargetPlatform.windows,
       _ => TerminalTargetPlatform.unknown,

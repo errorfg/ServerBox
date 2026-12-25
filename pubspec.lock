@@ -1585,7 +1585,7 @@ packages:
     source: hosted
     version: "3.0.3"
   qr_code_dart_decoder:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: qr_code_dart_decoder
       sha256: b0174b9653a7c98a0599f16947bfe947cbdcf7cc84a0f9d03ab37cda1193b4d4

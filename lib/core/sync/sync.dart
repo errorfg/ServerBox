@@ -8,6 +8,7 @@ import 'package:server_box/core/lkc.dart';
 import 'package:server_box/core/service/report_filter.dart';
 import 'package:server_box/core/sync/backup_restore.dart';
 import 'package:server_box/core/sync/category.dart';
+import 'package:server_box/core/sync/database.dart';
 import 'package:server_box/core/sync/file_log.dart';
 import 'package:server_box/core/sync/lkc.dart';
 import 'package:server_box/core/sync/lkc_log.dart';
@@ -487,6 +488,7 @@ final class BakSyncer extends SyncIface<MergeableBackup, Object?> {
 
   @override
   RemoteStorage<Object?>? get remoteStorage {
+    if (databaseSync.connecting) return null;
     if (SyncRemotes.fileRemote case final rs?) return rs;
 
     if (Lkc.enabled && LkcSyncPrefs.enabled.get() && Lkc.client.signedIn && Lkc.client.user.value != null) {

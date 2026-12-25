@@ -504,6 +504,20 @@ pub fn build_script(system: SystemType, opts: &ScriptOptions) -> String {
     }
 }
 
+/// A single read-only status invocation for Monitor's SSH transport. Use the
+/// same manifest, delimiters and platform detection as the app, but send it
+/// over stdin: no installed script, power actions or user command directory.
+pub fn monitor_probe(system: SystemType, extended: bool) -> String {
+    let opts = ScriptOptions::default();
+    let func = if extended { ShellFunc::StatusExt } else { ShellFunc::Status };
+    match system {
+        SystemType::Windows => format!("{}\n{}\n", windows_header(""), windows_command(func, &opts)),
+        SystemType::Linux | SystemType::Bsd => {
+            format!("{}\n{}\n:\n", unix_header(""), unix_command(func, &opts))
+        }
+    }
+}
+
 /// Wrap a PowerShell snippet as `powershell -EncodedCommand ...` so it runs
 /// unmodified from any Windows default shell (cmd.exe or PowerShell) with no
 /// quoting/expansion ambiguity; stdin stays available to the snippet.

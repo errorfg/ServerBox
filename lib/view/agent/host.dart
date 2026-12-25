@@ -16,6 +16,7 @@ import 'package:server_box/data/provider/server/all.dart';
 import 'package:server_box/data/res/build_data.dart';
 import 'package:server_box/data/res/url.dart';
 import 'package:server_box/data/store/stores.dart';
+import 'package:server_box/data/store/sync_skills.dart';
 import 'package:server_box/view/agent/redact_source.dart';
 import 'package:server_box/view/agent/screen.dart';
 import 'package:server_box/view/agent/tools.dart';
@@ -141,32 +142,8 @@ abstract final class LlmHost {
     });
   }
 
-  /// Where the skills the app ships are, among its assets.
-  static const _skillsAsset = '.claude/skills/';
-
-  /// The skills this app ships — `serverbox-help`: how to use the app and run
-  /// the Monitor agent. Read from the assets, which are the files Claude Code
-  /// reads in the repository, so the two cannot drift apart.
   @visibleForTesting
-  static Future<List<FoundSkill>> builtinSkills() async {
-    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-    final assetPaths = manifest
-        .listAssets()
-        .where((a) => a.startsWith(_skillsAsset))
-        .toList();
-    final loaded = await Future.wait(
-      assetPaths.map((a) async {
-        final data = await rootBundle.load(a);
-        return MapEntry(a.substring(_skillsAsset.length), data.buffer.asUint8List());
-      }),
-    );
-    final files = Map<String, Uint8List>.fromEntries(loaded);
-    final skills = <FoundSkill>[];
-    for (final dir in {for (final p in files.keys) p.split('/').first}) {
-      skills.addAll(SkillDiscovery.find(files, path: dir).take(1));
-    }
-    return skills;
-  }
+  static Future<List<FoundSkill>> builtinSkills() => SyncSkills.builtinSkills();
 
   static void _configure() {
     LlmUi.appName = BuildData.name;

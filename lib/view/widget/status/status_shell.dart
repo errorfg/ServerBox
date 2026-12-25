@@ -72,11 +72,13 @@ final class StatusDensityCard extends StatelessWidget {
         EdgeInsets.zero,
       ),
       ServerListDensity.cards ||
+      ServerListDensity.metrics ||
       ServerListDensity.auto => (null, const EdgeInsets.all(4)),
     };
 
     Widget body = InkWell(onTap: onTap, onLongPress: onLongPress, child: child);
-    if (leftAccentColor != null && density == ServerListDensity.cards) {
+    if (leftAccentColor != null &&
+        (density == ServerListDensity.cards || density == ServerListDensity.metrics)) {
       body = DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(

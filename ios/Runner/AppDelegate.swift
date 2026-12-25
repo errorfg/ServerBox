@@ -282,6 +282,8 @@ import UserNotifications
         let mainChannel = FlutterMethodChannel(name: "tech.lolli.toolbox/main_chan", binaryMessenger: binaryMessenger)
         mainChannel.setMethodCallHandler({(call: FlutterMethodCall, result: @escaping FlutterResult) -> Void in
             switch call.method {
+            case "iosAppGroup":
+                result(appGroupId)
             case "updateHomeWidget":
                 if #available(iOS 14.0, *) {
                     // Every kind: there are two home widgets now, and which
