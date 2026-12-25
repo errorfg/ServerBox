@@ -249,18 +249,10 @@ class _DatabaseQrPageState extends State<_DatabaseQrPage> {
                                   : 'Unlock the code on this device and review the destination.',
                             ),
                             const SizedBox(height: 20),
-                            TextField(
+                            _SyncPasswordField(
                               controller: password,
+                              label: l10n.backupPassword,
                               enabled: !busy,
-                              obscureText: true,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              enableIMEPersonalizedLearning: false,
-                              autofillHints: const [AutofillHints.password],
-                              decoration: InputDecoration(
-                                labelText: l10n.backupPassword,
-                                border: const OutlineInputBorder(),
-                              ),
                               onChanged: (_) => setState(() => error = null),
                               onSubmitted: (_) {
                                 if (password.text.isNotEmpty) unawaited(prepare());

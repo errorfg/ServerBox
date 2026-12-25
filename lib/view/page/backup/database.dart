@@ -220,21 +220,12 @@ class _DatabaseSetupState extends State<_DatabaseSetup> {
                                   ),
                                 ),
                                 const SizedBox(height: 16),
-                                TextField(
+                                _SyncPasswordField(
                                   controller: password,
+                                  label: zh ? '访问密码' : 'Access password',
+                                  enabled: enabled,
                                   onChanged: (_) => changed(),
                                   onSubmitted: (_) => check(false),
-                                  autofillHints: const [AutofillHints.password],
-                                  enabled: enabled,
-                                  autocorrect: false,
-                                  obscureText: true,
-                                  enableSuggestions: false,
-                                  enableIMEPersonalizedLearning: false,
-                                  decoration: InputDecoration(
-                                    labelText: zh ? '访问密码' : 'Access password',
-                                    prefixIcon: const Icon(Icons.lock_outline),
-                                    border: const OutlineInputBorder(),
-                                  ),
                                 ),
                               ],
                             ),
@@ -332,6 +323,75 @@ class _DatabaseCategories extends StatelessWidget {
           for (final c in visible)
             SwitchListTile(title: Text(label(c)), value: groups[c]!, onChanged: busy ? null : (v) => onChanged(c, v)),
         ],
+      ),
+    );
+  }
+}
+
+class _SyncPasswordField extends StatefulWidget {
+  const _SyncPasswordField({
+    required this.controller,
+    required this.label,
+    required this.enabled,
+    required this.onChanged,
+    required this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final bool enabled;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmitted;
+
+  @override
+  State<_SyncPasswordField> createState() => _SyncPasswordFieldState();
+}
+
+class _SyncPasswordFieldState extends State<_SyncPasswordField> {
+  bool visible = false;
+  late final AppLifecycleListener lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    lifecycle = AppLifecycleListener(onInactive: () {
+      if (visible) setState(() => visible = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> toggle() async {
+    if (!visible && widget.controller.text.isNotEmpty && !await AppAuth.confirm()) return;
+    if (mounted && widget.enabled) setState(() => visible = !visible);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    return TextField(
+      controller: widget.controller,
+      enabled: widget.enabled,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      autofillHints: const [AutofillHints.password],
+      autocorrect: false,
+      obscureText: !visible,
+      enableSuggestions: false,
+      enableIMEPersonalizedLearning: false,
+      decoration: InputDecoration(
+        labelText: widget.label,
+        prefixIcon: const Icon(Icons.lock_outline),
+        border: const OutlineInputBorder(),
+        suffixIcon: IconButton(
+          tooltip: visible ? (zh ? '隐藏密码' : 'Hide password') : (zh ? '显示密码' : 'Show password'),
+          onPressed: widget.enabled ? toggle : null,
+          icon: Icon(visible ? Icons.visibility_off : Icons.visibility),
+        ),
       ),
     );
   }

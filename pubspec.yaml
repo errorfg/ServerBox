@@ -1,7 +1,7 @@
 name: server_box
 description: server status & toolbox app.
 publish_to: "none"
-version: 1.0.2210+2210
+version: 1.0.2211+2211
 
 environment:
   sdk: ">=3.14.0"
@@ -87,7 +87,8 @@ dependencies:
   fl_lib_scan:
     path: packages/fl_lib/packages/fl_lib_scan
   # Decode a sync QR screenshot on devices without a camera.
-  qr_code_dart_decoder: ^0.3.0
+  image: ^4.14.0
+  zxing_lib: ^1.1.4
   # The shell on this device: pty, proot on Android, iul on iOS. Shared
   # with LLMBox; its native code is built by its own hook.
   fl_tty:

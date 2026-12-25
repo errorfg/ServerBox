@@ -988,7 +988,7 @@ packages:
     source: git
     version: "6.0.0"
   image:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: image
       sha256: c67d4eaad33702d3f0a9fb4becd90bc770ef2b9ffd10410a73335d8ce00b0b05
@@ -1585,7 +1585,7 @@ packages:
     source: hosted
     version: "3.0.3"
   qr_code_dart_decoder:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: qr_code_dart_decoder
       sha256: b0174b9653a7c98a0599f16947bfe947cbdcf7cc84a0f9d03ab37cda1193b4d4
@@ -2286,7 +2286,7 @@ packages:
     source: hosted
     version: "0.0.6"
   zxing_lib:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: zxing_lib
       sha256: f9170470b6bc947d21a6783486f88ef48aad66fc1380c8acd02b118418ec0ce0

@@ -251,6 +251,14 @@ void main() {
     expect(fields.last.obscureText, isTrue);
     await tester.enterText(find.byType(TextField).first, 'http://service.example.org');
     await tester.enterText(find.byType(TextField).last, 'x' * 12);
+    final password = find.byType(TextField).last;
+    await tester.tap(find.byTooltip('Show password'));
+    await pumpAnim(tester);
+    expect(tester.widget<TextField>(password).obscureText, isFalse);
+    expect(tester.widget<TextField>(password).controller!.text, 'x' * 12);
+    await tester.tap(find.byTooltip('Hide password'));
+    await pumpAnim(tester);
+    expect(tester.widget<TextField>(password).obscureText, isTrue);
     await tester.tap(find.text('Test connection'));
     await pumpAnim(tester);
     expect(find.textContaining('Enter the HTTPS origin'), findsOneWidget);

@@ -5,6 +5,7 @@ import 'package:fl_lib/fl_lib.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:server_box/core/sync/database.dart';
 import 'package:server_box/core/sync/database_qr.dart';
@@ -76,6 +77,23 @@ void main() {
       image.dispose();
       final scan = await DatabaseQr.fromImage(bytes!.buffer.asUint8List());
       expect(scan, text);
+      final pixels = img.decodePng(bytes.buffer.asUint8List())!;
+      final rgb = img.copyResize(pixels, width: 420, interpolation: img.Interpolation.average).convert(numChannels: 3);
+      final screen = img.Image(width: 1920, height: 1080);
+      img.fill(screen, color: img.ColorRgb8(30, 38, 49));
+      img.compositeImage(screen, rgb, dstX: 1130, dstY: 160);
+      final samples = {
+        'RGB PNG': img.encodePng(rgb),
+        'JPEG': img.encodeJpg(rgb, quality: 82),
+        'grayscale PNG': img.encodePng(rgb.convert(numChannels: 1)),
+        'desktop screenshot': img.encodePng(screen),
+        'compressed screenshot': img.encodeJpg(screen, quality: 80),
+      };
+      final failures = <String>[];
+      for (final sample in samples.entries) {
+        if (await DatabaseQr.fromImage(sample.value) != text) failures.add(sample.key);
+      }
+      expect(failures, isEmpty);
       return DatabaseQr.decode(scan!, unlock);
     });
     expect(result?.origin.origin, origin);

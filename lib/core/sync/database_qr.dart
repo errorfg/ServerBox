@@ -3,8 +3,11 @@ import 'dart:typed_data';
 
 import 'package:fl_lib/fl_lib.dart';
 import 'package:flutter/foundation.dart' show compute;
-import 'package:qr_code_dart_decoder/qr_code_dart_decoder.dart';
+import 'package:image/image.dart' as img;
 import 'package:server_box/core/sync/database_remote.dart';
+import 'package:zxing_lib/common.dart';
+import 'package:zxing_lib/qrcode.dart';
+import 'package:zxing_lib/zxing.dart';
 
 /// The database access credential is portable. The password that unlocks
 /// backups, the backup keys, preferences and server records stay out of the code.
@@ -74,9 +77,37 @@ abstract final class DatabaseQr {
     return compute(_readImage, bytes);
   }
 
-  static Future<String?> _readImage(Uint8List bytes) async {
-    final decoder = QrCodeDartDecoder(formats: const [BarcodeFormat.qrCode]);
-    return (await decoder.decodeFile(bytes))?.text;
+  static String? _readImage(Uint8List bytes) {
+    try {
+      final decoder = img.findDecoderForData(bytes);
+      if (decoder == null) return null;
+      final info = decoder.startDecode(bytes);
+      if (info == null || info.width * info.height > 24 * 1024 * 1024) return null;
+      final frame = decoder.decodeFrame(0);
+      if (frame == null) return null;
+
+      // Camera decoders assume a four-byte stride. Files can be RGB, grayscale,
+      // palette-indexed or transparent. Composite onto white before scanning.
+      final pixels = frame.convert(format: img.Format.uint8, numChannels: 4).toUint8List();
+      final gray = Uint8List(frame.width * frame.height);
+      for (int i = 0, j = 0; i < gray.length; i++, j += 4) {
+        final y = (pixels[j] + 2 * pixels[j + 1] + pixels[j + 2]) >> 2;
+        gray[i] = 255 - (255 - y) * pixels[j + 3] ~/ 255;
+      }
+      final source = RGBLuminanceSource.orig(frame.width, frame.height, gray);
+      final reader = QRCodeReader();
+      for (final binarizer in [HybridBinarizer(source), GlobalHistogramBinarizer(source)]) {
+        try {
+          final result = reader.decode(BinaryBitmap(binarizer), const DecodeHint(tryHarder: true));
+          if (recognizes(result.text)) return result.text;
+        } on ReaderException {
+          continue;
+        }
+      }
+    } catch (_) {
+      // Malformed or unsupported files must not expose their bytes in errors.
+    }
+    return null;
   }
 }
 
